@@ -94,10 +94,236 @@
     });
   };
 
-  /* ── ADD TO CART FEEDBACK ─────────────────────────────────── */
+  /* ── CART SYSTEM ─────────────────────────────────────────── */
+  const CART_STORAGE_KEY = 'elevates_collection_cart_v1';
+
+  const parsePrice = (value) => {
+    if (!value) return 0;
+    return Number(String(value).replace(/[^0-9.]/g, '')) || 0;
+  };
+
+  const formatPrice = (value) => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0,
+    }).format(value);
+  };
+
+  const slugify = (value) => {
+    return String(value)
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-_]/g, '');
+  };
+
+  const loadCart = () => {
+    try {
+      return JSON.parse(localStorage.getItem(CART_STORAGE_KEY)) || [];
+    } catch (error) {
+      return [];
+    }
+  };
+
+  const saveCart = (cart) => {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    updateCartCount(cart);
+  };
+
+  const getCartCount = (cart) => {
+    return cart.reduce((total, item) => total + (item.quantity || 0), 0);
+  };
+
+  const getCartTrigger = () => {
+    return Array.from(document.querySelectorAll('.nav-actions a'))
+      .find(link => /cart/i.test(link.textContent));
+  };
+
+  const updateCartCount = (cart = loadCart()) => {
+    const count = getCartCount(cart);
+    const trigger = getCartTrigger();
+    if (trigger) {
+      trigger.textContent = `Cart (${count})`;
+    }
+  };
+
+  const getProductFromCard = (card) => {
+    if (!card) return null;
+    const title = card.querySelector('h3')?.textContent.trim() || 'Item';
+    const category = card.querySelector('.category')?.textContent.trim() || '';
+    const priceText = card.querySelector('.price')?.textContent.trim() || '0';
+    const image = card.querySelector('img')?.getAttribute('src') || '';
+    const price = parsePrice(priceText);
+    const id = slugify(`${title}-${category}-${price}`);
+
+    return { id, title, category, price, image, quantity: 1 };
+  };
+
+  const createCartMarkup = () => {
+    if (document.querySelector('.cart-overlay')) return;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'cart-overlay hidden';
+    overlay.setAttribute('aria-hidden', 'true');
+
+    const drawer = document.createElement('aside');
+    drawer.className = 'cart-drawer hidden glass';
+    drawer.innerHTML = `
+      <div class="cart-header">
+        <div>
+          <p class="eyebrow">Your Cart</p>
+          <h2>Shopping Bag</h2>
+        </div>
+        <button type="button" class="cart-close" aria-label="Close cart">×</button>
+      </div>
+      <div class="cart-body"></div>
+      <div class="cart-footer">
+        <div class="cart-summary">
+          <span>Total</span>
+          <strong class="cart-total-price">₹0</strong>
+        </div>
+        <button type="button" class="cart-checkout btn">Checkout</button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.body.appendChild(drawer);
+  };
+
+  const renderCart = () => {
+    const cart = loadCart();
+    const body = document.querySelector('.cart-body');
+    const totalPrice = document.querySelector('.cart-total-price');
+    const overlay = document.querySelector('.cart-overlay');
+
+    if (!body || !totalPrice || !overlay) return;
+
+    if (!cart.length) {
+      body.innerHTML = `
+        <div class="cart-empty">
+          <p>Your cart is empty.</p>
+          <small>Add a few items to see them here.</small>
+        </div>
+      `;
+      totalPrice.textContent = formatPrice(0);
+      return;
+    }
+
+    const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    body.innerHTML = cart.map(item => `
+      <div class="cart-item" data-item-id="${item.id}">
+        <div class="cart-item-media">
+          ${item.image ? `<img src="${item.image}" alt="${item.title}">` : '<div class="cart-item-placeholder">?</div>'}
+        </div>
+        <div class="cart-item-info">
+          <p class="category">${item.category}</p>
+          <h3>${item.title}</h3>
+          <div class="cart-item-meta">
+            <span>${formatPrice(item.price)}</span>
+            <div class="cart-qty-controls">
+              <button type="button" class="cart-qty cart-qty-decrease" aria-label="Decrease quantity">-</button>
+              <span>${item.quantity}</span>
+              <button type="button" class="cart-qty cart-qty-increase" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="cart-remove" aria-label="Remove item">Remove</button>
+      </div>
+    `).join('');
+
+    totalPrice.textContent = formatPrice(total);
+
+    body.querySelectorAll('.cart-remove').forEach(button => {
+      button.addEventListener('click', (event) => {
+        const itemEl = event.currentTarget.closest('.cart-item');
+        const id = itemEl?.dataset.itemId;
+        if (!id) return;
+        const updated = cart.filter(item => item.id !== id);
+        saveCart(updated);
+        renderCart();
+      });
+    });
+
+    body.querySelectorAll('.cart-qty-increase').forEach(button => {
+      button.addEventListener('click', (event) => {
+        const itemEl = event.currentTarget.closest('.cart-item');
+        const id = itemEl?.dataset.itemId;
+        if (!id) return;
+        const updated = cart.map(item => item.id === id ? { ...item, quantity: item.quantity + 1 } : item);
+        saveCart(updated);
+        renderCart();
+      });
+    });
+
+    body.querySelectorAll('.cart-qty-decrease').forEach(button => {
+      button.addEventListener('click', (event) => {
+        const itemEl = event.currentTarget.closest('.cart-item');
+        const id = itemEl?.dataset.itemId;
+        if (!id) return;
+        const updated = cart.map(item => {
+          if (item.id !== id) return item;
+          return { ...item, quantity: Math.max(1, item.quantity - 1) };
+        });
+        saveCart(updated);
+        renderCart();
+      });
+    });
+  };
+
+  const openCart = () => {
+    const overlay = document.querySelector('.cart-overlay');
+    const drawer = document.querySelector('.cart-drawer');
+    if (!overlay || !drawer) return;
+    overlay.classList.remove('hidden');
+    drawer.classList.remove('hidden');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderCart();
+  };
+
+  const closeCart = () => {
+    const overlay = document.querySelector('.cart-overlay');
+    const drawer = document.querySelector('.cart-drawer');
+    if (!overlay || !drawer) return;
+    overlay.classList.add('hidden');
+    drawer.classList.add('hidden');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  const addToCart = (product) => {
+    if (!product) return;
+    const cart = loadCart();
+    const existing = cart.find(item => item.id === product.id);
+    const nextCart = existing
+      ? cart.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
+      : [...cart, product];
+    saveCart(nextCart);
+  };
+
+  const initCartTrigger = () => {
+    const trigger = getCartTrigger();
+    if (!trigger) return;
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      openCart();
+    });
+
+    updateCartCount();
+  };
+
   const initCartButtons = () => {
+    createCartMarkup();
+    initCartTrigger();
+
     document.querySelectorAll('.card-info button').forEach(btn => {
       btn.addEventListener('click', function () {
+        const card = this.closest('.product-card');
+        const product = getProductFromCard(card);
+        addToCart(product);
+
         const original = this.textContent;
         this.textContent = '✓ Added';
         this.style.background    = '#166534';
@@ -111,9 +337,31 @@
           this.style.borderColor= '';
           this.style.color      = '';
           this.style.boxShadow  = '';
-        }, 1600);
+        }, 1400);
       });
     });
+
+    const overlay = document.querySelector('.cart-overlay');
+    if (overlay) {
+      overlay.addEventListener('click', closeCart);
+    }
+
+    const closeButton = document.querySelector('.cart-close');
+    if (closeButton) {
+      closeButton.addEventListener('click', closeCart);
+    }
+
+    const checkoutButton = document.querySelector('.cart-checkout');
+    if (checkoutButton) {
+      checkoutButton.addEventListener('click', () => {
+        const cart = loadCart();
+        if (!cart.length) {
+          alert('Your cart is empty. Add something before checkout.');
+          return;
+        }
+        alert('Checkout is not available in this demo. Your cart is saved and will remain until you clear it.');
+      });
+    }
   };
 
   /* ── CONTACT FORM ─────────────────────────────────────────── */
