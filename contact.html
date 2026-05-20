@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Contact Elevates Collection." />
+    <title>Contact | Elevates Collection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <a href="index.html" class="logo">Elevates <span>Collection</span></a>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="collections.html">Collections</a></li>
+                <li><a href="store.html">Store</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="https://instagram.com/elfargos" target="_blank">Instagram</a>
+                <a href="#">Cart (0)</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <div class="page-hero">
+            <p class="page-hero-label">Get in Touch</p>
+            <h1>Let's <em>Talk</em><br>Collectibles.</h1>
+            <p>Orders, custom requests, availability queries — we're always happy to hear from fellow collectors.</p>
+        </div>
+
+        <div class="contact-grid">
+
+            <div class="contact-info">
+                <h3>Reach Us</h3>
+                <p>Drop us a message through the form or find us on Instagram. We typically respond within 24 hours.</p>
+
+                <div class="contact-links">
+                    <a href="https://instagram.com/elfargos" target="_blank">
+                        <div class="cl-icon">📸</div>
+                        @elfargos
+                    </a>
+                    <a href="mailto:hello@elfargos.in">
+                        <div class="cl-icon">✉</div>
+                        hello@elfargos.in
+                    </a>
+                    <a href="#">
+                        <div class="cl-icon">📍</div>
+                        Artist Village, Maharashtra, IN
+                    </a>
+                </div>
+
+                <div
+                    style="margin-top:3rem;padding:2rem;background:var(--navy-card);border:1px solid var(--navy-border);border-left:3px solid var(--crimson)">
+                    <p
+                        style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--crimson);margin-bottom:0.8rem">
+                        Custom Orders</p>
+                    <p id="custom-orders" style="color:var(--ice-dim);font-size:0.9rem;line-height:1.8">Need a specific
+                        model sourced, a custom 3D-printed keychain, or a bespoke display solution? Select "Custom
+                        Order" in the form and describe what you're after — we'll get back with availability and
+                        pricing.</p>
+                </div>
+            </div>
+
+            <form class="contact-form" onsubmit="return false">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Your Name</label>
+                        <input type="text" id="name" name="name" placeholder="Arjun Mehta" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="arjun@email.com" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <select id="subject" name="subject">
+                        <option value="">Select a topic…</option>
+                        <option value="order">Place an Order</option>
+                        <option value="custom">Custom Order</option>
+                        <option value="availability">Availability Query</option>
+                        <option value="collab">Collaboration</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" placeholder="Tell us what you're looking for…"
+                        required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="instagram">Instagram Handle (optional)</label>
+                    <input type="text" id="instagram" name="instagram" placeholder="@yourhandle" />
+                </div>
+                <button type="submit" class="form-submit">Send Message</button>
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <div class="footer-top">
+            <div class="footer-brand">
+                <h3>Elevates <span>Collection</span></h3>
+                <p>Curated die-cast models and 3D-printed pieces for serious collectors across India.</p>
+                <a href="https://instagram.com/elfargos" target="_blank">Follow on Instagram</a>
+            </div>
+            <div class="footer-pages">
+                <h4>Pages</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="collections.html">Collections</a></li>
+                    <li><a href="store.html">Store</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-categories">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="collections.html#hot-wheels">Hot Wheels</a></li>
+                    <li><a href="collections.html#matchbox">Matchbox</a></li>
+                    <li><a href="collections.html#pop-race">Pop Race</a></li>
+                    <li><a href="collections.html#tomica">Tomica</a></li>
+                    <li><a href="collections.html#3d-print">3D Prints</a></li>
+                    <li><a href="collections.html#electric">Electric Cars</a></li>
+                </ul>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact</h4>
+                <ul>
+                    <li><a href="contact.html">Get in Touch</a></li>
+                    <li><a href="https://instagram.com/elfargos" target="_blank">DM on Instagram</a></li>
+                    <li><a href="#custom-orders">Custom Orders</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Elevates Collection. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>
